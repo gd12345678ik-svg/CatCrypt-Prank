@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CatCrypt</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #080a10;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+.screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+}
+h1 { color: #ff3030; font-size: 32px; }
+button {
+  background: #bd202d;
+  color: white;
+  border: none;
+  padding: 15px 25px;
+  border-radius: 9px;
+  font-size: 17px;
+  margin: 10px;
+}
+.hidden { display: none !important; }
+#video {
+  width: 100%;
+  max-height: 85vh;
+  background: black;
+}
+.exit {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  background: #77777755;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+input {
+  background: #171b25;
+  color: white;
+  border: 1px solid #555;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 18px;
+  width: 230px;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<section id="consent" class="screen">
+<h1>CATCRYPT</h1>
+<h2>Предупреждение</h2>
+<p>Видео может содержать мигающие изображения,
+громкие звуки и резкие визуальные эффекты.</p>
+<p>Продолжайте только если вы согласны.</p>
+<button onclick="startVideo()">Я СОГЛАСЕН</button>
+<button onclick="leave()">ОТМЕНА</button>
+</section>
+
+<section id="player" class="screen hidden">
+<button class="exit" onclick="leave()">Выход</button>
+<video id="video" playsinline controls>
+<source src="prank.mp4" type="video/mp4">
+</video>
+</section>
+
+<section id="password" class="screen hidden">
+<h1>CATCRYPT</h1>
+<h2>Введите пароль</h2>
+<input id="pass" type="password" placeholder="Пароль">
+<button onclick="checkPassword()">РАЗБЛОКИРОВАТЬ</button>
+<p id="error"></p>
+</section>
+
+<section id="final" class="screen hidden">
+<h1>😂 ПОПАЛСЯ!</h1>
+<h2>Это был розыгрыш!</h2>
+<p>Твой телефон не заблокирован ❤️</p>
+<button onclick="leave()">ЗАКРЫТЬ</button>
+</section>
+
+<script>
+const video = document.getElementById("video");
+const PASSWORD = "1234";
+
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => {
+    s.classList.add("hidden");
+  });
+  document.getElementById(id).classList.remove("hidden");
+}
+
+async function startVideo() {
+  show("player");
+  video.volume = 1;
+  video.currentTime = 0;
+
+  try {
+    await video.play();
+    if (video.requestFullscreen) {
+      await video.requestFullscreen();
+    }
+  } catch (e) {
+    alert("Нажмите на видео для запуска.");
+  }
+}
+
+video.addEventListener("ended", () => {
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  }
+  show("password");
+});
+
+function checkPassword() {
+  const value = document.getElementById("pass").value;
+
+  if (value === PASSWORD) {
+    show("final");
+  } else {
+    document.getElementById("error").textContent =
+      "Неверный пароль!";
+  }
+}
+
+function leave() {
+  video.pause();
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  }
+  show("consent");
+}
+</script>
+
+</body>
+</html>
