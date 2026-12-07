@@ -3,25 +3,45 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080a10">
 <title>CatCrypt</title>
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   background: #080a10;
   color: white;
   font-family: Arial, sans-serif;
-  text-align: center;
 }
+
 .screen {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 25px;
+  padding: 24px;
+  text-align: center;
 }
-h1 { color: #ff3030; font-size: 32px; }
+
+.hidden {
+  display: none !important;
+}
+
+h1 {
+  color: #ff3030;
+  font-size: 34px;
+}
+
+p {
+  line-height: 1.6;
+  color: #ccc;
+}
+
 button {
   background: #bd202d;
   color: white;
@@ -30,21 +50,28 @@ button {
   border-radius: 9px;
   font-size: 17px;
   margin: 10px;
+  cursor: pointer;
 }
-.hidden { display: none !important; }
+
+.secondary {
+  background: #343944;
+}
+
 #video {
   width: 100%;
-  max-height: 85vh;
+  max-height: 80vh;
   background: black;
 }
+
 .exit {
-  position: fixed;
-  top: 8px;
-  right: 8px;
   background: #77777755;
-  padding: 8px 12px;
+  position: fixed;
+  top: 10px;
+  right: 10px;
   font-size: 13px;
+  padding: 9px 13px;
 }
+
 input {
   background: #171b25;
   color: white;
@@ -57,63 +84,84 @@ input {
 }
 </style>
 </head>
+
 <body>
 
 <section id="consent" class="screen">
-<h1>CATCRYPT</h1>
-<h2>Предупреждение</h2>
-<p>Видео может содержать мигающие изображения,
-громкие звуки и резкие визуальные эффекты.</p>
-<p>Продолжайте только если вы согласны.</p>
-<button onclick="startVideo()">Я СОГЛАСЕН</button>
-<button onclick="leave()">ОТМЕНА</button>
+  <h1>CATCRYPT</h1>
+  <h2>Предупреждение</h2>
+
+  <p>
+    Видео может содержать мигающие изображения,
+    громкие звуки и резкие визуальные эффекты.
+  </p>
+
+  <p>Продолжайте только если вы согласны.</p>
+
+  <button onclick="startVideo()">Я СОГЛАСЕН</button>
+  <button class="secondary" onclick="leave()">ОТМЕНА</button>
 </section>
 
 <section id="player" class="screen hidden">
-<button class="exit" onclick="leave()">Выход</button>
-<video id="video" playsinline controls>
-<source src="prank.mp4" type="video/mp4">
-</video>
+  <button class="exit" onclick="leave()">Выход</button>
+
+  <h2>CATCRYPT</h2>
+
+  <video id="video" playsinline controls>
+    <source
+      src="TikTok_7696977894765104398.mp4"
+      type="video/mp4">
+  </video>
 </section>
 
 <section id="password" class="screen hidden">
-<h1>CATCRYPT</h1>
-<h2>Введите пароль</h2>
-<input id="pass" type="password" placeholder="Пароль">
-<button onclick="checkPassword()">РАЗБЛОКИРОВАТЬ</button>
-<p id="error"></p>
+  <h1>CATCRYPT</h1>
+  <h2>Введите пароль</h2>
+
+  <input id="pass" type="password" placeholder="Пароль">
+
+  <button onclick="checkPassword()">
+    РАЗБЛОКИРОВАТЬ
+  </button>
+
+  <p id="error"></p>
 </section>
 
 <section id="final" class="screen hidden">
-<h1>😂 ПОПАЛСЯ!</h1>
-<h2>Это был розыгрыш!</h2>
-<p>Твой телефон не заблокирован ❤️</p>
-<button onclick="leave()">ЗАКРЫТЬ</button>
+  <h1>😂 ПОПАЛСЯ!</h1>
+  <h2>Это был розыгрыш!</h2>
+  <p>Твой телефон не заблокирован ❤️</p>
+  <button onclick="leave()">ЗАКРЫТЬ</button>
 </section>
 
 <script>
 const video = document.getElementById("video");
+
+// Пароль можно поменять позже
 const PASSWORD = "1234";
 
 function show(id) {
-  document.querySelectorAll(".screen").forEach(s => {
-    s.classList.add("hidden");
+  document.querySelectorAll(".screen").forEach(screen => {
+    screen.classList.add("hidden");
   });
+
   document.getElementById(id).classList.remove("hidden");
 }
 
 async function startVideo() {
   show("player");
+
   video.volume = 1;
   video.currentTime = 0;
 
   try {
     await video.play();
+
     if (video.requestFullscreen) {
       await video.requestFullscreen();
     }
-  } catch (e) {
-    alert("Нажмите на видео для запуска.");
+  } catch (error) {
+    alert("Нажмите кнопку воспроизведения на видео.");
   }
 }
 
@@ -121,6 +169,7 @@ video.addEventListener("ended", () => {
   if (document.fullscreenElement) {
     document.exitFullscreen().catch(() => {});
   }
+
   show("password");
 });
 
@@ -137,9 +186,12 @@ function checkPassword() {
 
 function leave() {
   video.pause();
+  video.currentTime = 0;
+
   if (document.fullscreenElement) {
     document.exitFullscreen().catch(() => {});
   }
+
   show("consent");
 }
 </script>
